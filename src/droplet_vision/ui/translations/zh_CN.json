@@ -509,5 +509,13 @@
   "Open a .cine, .dvapkg or .dvrpkg file.": "请选择 .cine、.dvapkg 或 .dvrpkg 文件。",
   "Refracted light region": "折射透光",
   "Optical feature": "光学特征",
-  "Explicitly apply the selected scheme; existing annotations are not relabelled.": "显式应用所选标注方案；不会重新分类既有标注。"
+  "Explicitly apply the selected scheme; existing annotations are not relabelled.": "显式应用所选标注方案；不会重新分类既有标注。",
+  "Upgrade annotation scheme...": "升级标注方案…",
+  "Current scheme: {current}\nAvailable upgrade: {available}": "当前方案：{current}\n可用升级：{available}",
+  "No compatible upgrade": "无兼容升级",
+  "Confirm or cancel the active draft before upgrading the scheme.": "请先确认或取消当前草稿，再升级标注方案。",
+  "Upgrade package scheme v1.0 to v1.1?\nAdds Refracted light region (refracted_light_region). Existing annotations, IDs, geometry, states, review progress and support templates are retained. Cavity candidates will not be relabelled. No Frame States are inferred. The session Undo stack will reset; annotation history is retained. Save As creates an upgraded copy and preserves the original package.": "将标注包方案从 v1.0 升级到 v1.1？\n新增：折射透光（refracted_light_region）。已有标注、ID、几何、帧状态、审阅进度及载滴杆模板全部保留。不重新分类 cavity candidate，不自动推断帧状态。当前会话撤销栈将重置，标注历史全部保留。随后另存升级版，保留原始标注包。",
+  "Package scheme upgrade failed. The package was not changed.": "标注包方案升级失败，标注包未被更改。",
+  "Save the upgraded package as a new .dvapkg to preserve the original.": "请将升级后的标注包另存为新的 .dvapkg，以保留原始文件。",
+  "Upgrade the source annotation document before importing: in Cine mode, load the source JSON, select scheme v1.1 in Annotation Scheme, click Apply, save a copy, then retry import. No annotations were imported.": "请先升级源标注文档：在 Cine 模式加载源 JSON，在标注体系中选择 v1.1 并点击应用，另存副本后重新导入。本次未导入任何标注。"
 }

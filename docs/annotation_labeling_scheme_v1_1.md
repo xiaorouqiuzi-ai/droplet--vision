@@ -69,7 +69,10 @@ UI 第三项不代表训练类别编号；本次不重排既有类别索引、�
 
 **历史 `internal_cavity_candidate` 不会自动转为 `refracted_light_region`。**
 新标注包携带当前方案快照；旧包继续使用原方案进行离线编辑与审阅。
-包模式锁定原快照，需要新类别时应在源项目显式升级方案后重新导出标注包。
+包内可通过专门的 **升级标注方案…** 将标准 v1.0 方案显式升级到 v1.1，保留已完成的标注；
+普通 Apply/Modify 仍被锁定。升级前确认新增类别及兼容性信息，升级后优先另存新 `.dvapkg`。
+原始 base 快照与哈希保留用于合并，迁移记录单独保存。返回源项目时，源 JSON 必须先显式
+升级到 v1.1；否则拒绝导入并提示升级步骤。详见 [标注包升级流程](annotation_package.md#upgrading-a-partly-annotated-package)。
 返回包仍经 Reviewed candidate / conflict 流程，不自动覆盖 canonical Ground Truth。
 
 ## 版本政策

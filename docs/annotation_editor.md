@@ -46,8 +46,10 @@ annotation JSON in Cine mode, select **Droplet annotation scheme v1.1**, then
 click **Apply**. Merely selecting the combo item does not upgrade anything.
 Apply records the previous version and retains every existing label ID, geometry
 and Frame State; cavity candidates are never automatically relabelled. Save to a
-new JSON to keep the original file. Package mode retains its embedded snapshot;
-upgrade the source document explicitly and export a new package when needed.
+new JSON to keep the original file. In Package mode, use the dedicated
+**Upgrade annotation scheme… / 升级标注方案…** action to upgrade a compatible
+v1.0 package directly, keeping all completed work. Ordinary Apply/Modify controls
+remain disabled. See [package upgrade and return import](annotation_package.md#upgrading-a-partly-annotated-package).
 
 The runtime Scheme controls object order/names/enabled flags, allowed geometry,
 colors and State display/order/common grouping. Layout remains application code.

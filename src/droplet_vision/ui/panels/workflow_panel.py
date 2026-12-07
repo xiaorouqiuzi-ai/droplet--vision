@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QComboBox,
     QToolButton, QMenu, QDialog, QDialogButtonBox, QTableWidget, QTableWidgetItem)
 from ..i18n import tr, current_language
 from PySide6.QtGui import QAction
+from PySide6.QtWidgets import QWidget
 from ..widgets.wrapped_label import WrappedLabel
 from ...annotations.display_style import resolve_display, ordered_ids
 from ...annotations.scheme import (load_scheme, save_custom_scheme, suggest_instance_name,
@@ -99,6 +100,17 @@ class WorkflowPanel:
         self.active_label = WrappedLabel()
         self.active_label.setWordWrap(True)
         layout.addWidget(self.active_label)
+        self.package_upgrade = QWidget()
+        upgrade_layout = QVBoxLayout(self.package_upgrade)
+        upgrade_layout.setContentsMargins(0, 0, 0, 0)
+        self.upgrade_info = WrappedLabel()
+        self.upgrade_info.setProperty('literal_text', True)
+        self.upgrade_button = QPushButton(tr('Upgrade annotation scheme...'))
+        self.upgrade_button.clicked.connect(lambda: self.window.review_manager.upgrade_scheme())
+        upgrade_layout.addWidget(self.upgrade_info)
+        upgrade_layout.addWidget(self.upgrade_button)
+        self.package_upgrade.hide()
+        layout.addWidget(self.package_upgrade)
         self.window.left_layout.insertWidget(2, self.scheme_group)
         drawing_group = self.drawing_group = QGroupBox(tr('Drawing Layer'))
         drawing_layout = QVBoxLayout(drawing_group)

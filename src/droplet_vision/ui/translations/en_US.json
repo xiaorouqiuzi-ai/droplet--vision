@@ -509,5 +509,13 @@
   "Open a .cine, .dvapkg or .dvrpkg file.": "Open a .cine, .dvapkg or .dvrpkg file.",
   "Refracted light region": "Refracted light region",
   "Optical feature": "Optical feature",
-  "Explicitly apply the selected scheme; existing annotations are not relabelled.": "Explicitly apply the selected scheme; existing annotations are not relabelled."
+  "Explicitly apply the selected scheme; existing annotations are not relabelled.": "Explicitly apply the selected scheme; existing annotations are not relabelled.",
+  "Upgrade annotation scheme...": "Upgrade annotation scheme...",
+  "Current scheme: {current}\nAvailable upgrade: {available}": "Current scheme: {current}\nAvailable upgrade: {available}",
+  "No compatible upgrade": "No compatible upgrade",
+  "Confirm or cancel the active draft before upgrading the scheme.": "Confirm or cancel the active draft before upgrading the scheme.",
+  "Upgrade package scheme v1.0 to v1.1?\nAdds Refracted light region (refracted_light_region). Existing annotations, IDs, geometry, states, review progress and support templates are retained. Cavity candidates will not be relabelled. No Frame States are inferred. The session Undo stack will reset; annotation history is retained. Save As creates an upgraded copy and preserves the original package.": "Upgrade package scheme v1.0 to v1.1?\nAdds Refracted light region (refracted_light_region). Existing annotations, IDs, geometry, states, review progress and support templates are retained. Cavity candidates will not be relabelled. No Frame States are inferred. The session Undo stack will reset; annotation history is retained. Save As creates an upgraded copy and preserves the original package.",
+  "Package scheme upgrade failed. The package was not changed.": "Package scheme upgrade failed. The package was not changed.",
+  "Save the upgraded package as a new .dvapkg to preserve the original.": "Save the upgraded package as a new .dvapkg to preserve the original.",
+  "Upgrade the source annotation document before importing: in Cine mode, load the source JSON, select scheme v1.1 in Annotation Scheme, click Apply, save a copy, then retry import. No annotations were imported.": "Upgrade the source annotation document before importing: in Cine mode, load the source JSON, select scheme v1.1 in Annotation Scheme, click Apply, save a copy, then retry import. No annotations were imported."
 }

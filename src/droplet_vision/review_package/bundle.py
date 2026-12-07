@@ -125,10 +125,16 @@ class ReviewPackage:
             document.bind_package_scope(row['frame_index'] for row in manifest['frames'] if row['cine_id'] == cine)
         self.path = None
         self.saved_fingerprint = None
+        self.upgrade_source_path = None
 
     @property
     def dirty(self):
         return self.saved_fingerprint != self.fingerprint()
+
+    @property
+    def upgrade_needs_save_as(self):
+        return (self.upgrade_source_path is not None and self.path is not None
+                and Path(self.path).resolve() == Path(self.upgrade_source_path).resolve())
 
     def fingerprint(self):
         return digest(encode([self.work_fingerprint(), self.review.get('review_completed_at')]))
@@ -197,8 +203,15 @@ class ReviewPackage:
     def save(self, path, folder=False, mark_saved=True, *, checkpoint=None, before_commit=None):
         """Verify a staged container before replacement; preserve old file on failure."""
         path = Path(path).resolve()
+        if self.upgrade_source_path is not None:
+            original = Path(self.upgrade_source_path).resolve()
+            if (path == original or (original.is_dir() and original in path.parents)
+                    or (path.exists() and original.exists() and os.path.samefile(path, original))):
+                raise ValueError('Save the upgraded package as a new .dvapkg to preserve the original.')
         if not folder and path.suffix.lower() not in ('.dvapkg', '.dvrpkg'):
             raise ValueError('Use the .dvapkg extension (.dvrpkg is also supported)')
+        if not folder and self.manifest.get('scheme_migrations') and path.suffix.lower() != '.dvapkg':
+            raise ValueError('Save the upgraded package as a new .dvapkg to preserve the original.')
         if folder and path.exists():
             raise FileExistsError('Folder export requires a new, empty destination name')
         check = checkpoint or (lambda: None)
@@ -331,8 +344,8 @@ class ReviewPackage:
             state_rows = {r.record_id:r.to_dict() for r in doc.frame_state_records}
             if any(state_rows.get(r.record_id) != r.to_dict() for r in base.frame_state_records):
                 raise ValueError('Original frame-state snapshot was overwritten')
-            if doc.to_dict()['cine'] != base.to_dict()['cine'] or doc.scheme != base.scheme:
-                raise ValueError('Review cannot change Cine identity or scheme snapshot')
+            if doc.to_dict()['cine'] != base.to_dict()['cine']:
+                raise ValueError('Review cannot change Cine identity')
             if doc.cine_templates != base.cine_templates:
                 raise ValueError('Review cannot change Cine templates')
             docs[cine], bases[cine] = doc, base
@@ -428,7 +441,10 @@ class ReviewPackage:
             row = rows.get(decision['record_id'])
             if row is None or row.derived_from != decision['derived_from'] or row.frame_index != decision['frame_index']:
                 raise ValueError('Review decision record mismatch')
-        return cls(manifest, scheme, docs, bases, images, review)
+        package = cls(manifest, scheme, docs, bases, images, review)
+        from .scheme_upgrade import validate_package_schemes
+        validate_package_schemes(package)
+        return package
 
     def summary(self):
         targets = sum(f['review_target'] for f in self.manifest['frames'])
