@@ -2,7 +2,7 @@
 
 Developer reference for implemented data contracts. Operations are documented in
 [Annotation Editor](annotation_editor.md); scientific semantics live only in the
-[labeling scheme](annotation_labeling_scheme_v1.md). The broader store boundaries
+[v1.1 labeling scheme](annotation_labeling_scheme_v1_1.md). The broader store boundaries
 remain defined by [Data Architecture](data_architecture_concept_v1.md).
 
 ## Records, storage and active view
@@ -88,7 +88,16 @@ or the Undo stack's clean index. ViewerSession has separate persistence semantic
 Scheme owns runtime Object/State display metadata and links to versioned definitions.
 The approved Scheme retains semantic IDs and rules. Custom UI copies alter names
 and enabled flags without ID migration. Arbitrary Object labels are supported by
-the record/taxonomy interfaces; they do not redefine the approved six-label baseline.
+the record/taxonomy interfaces. The v1.1 baseline adds one optical-feature label;
+the six-label v1.0 baseline remains independently loadable and validated. New
+documents default to v1.1; explicit Apply upgrades the scheme/taxonomy snapshot
+and records provenance without relabelling existing records. Package snapshots
+remain version-specific; a dedicated, audited additive migration permits a v1.0
+package's working documents to use v1.1 while retaining its immutable v1.0 merge
+bases. The loader validates this exception using `manifest.scheme_migrations`;
+unaudited scheme changes remain invalid. Returned upgrades require an explicitly
+upgraded canonical scheme before the usual three-way merge. Display order is independent of taxonomy/enum order;
+the new ID is appended to preserve existing positions.
 
 Object order/style, daughter palette and common/more State grouping are resolved
 from Scheme display configuration. Invalid display metadata reports a warning and

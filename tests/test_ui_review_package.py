@@ -66,7 +66,8 @@ class ReviewUITests(unittest.TestCase):
         self.assertIn('not included',w.statusBar().currentMessage())
         self.assertEqual(w.timeline.slider.target_frames,{10,14})
         self.assertFalse(w.display_panel.recalculate_button.isEnabled())
-        self.assertFalse(w.editor.workflow.scheme_group.isEnabled())
+        self.assertFalse(w.editor.workflow.apply_button.isEnabled())
+        self.assertFalse(w.editor.workflow.scheme_selector.isEnabled())
 
     def test_edit_reject_undo_state_save_reopen_raw_export(self):
         _,record,state,pixels,package = self.open_fixture()

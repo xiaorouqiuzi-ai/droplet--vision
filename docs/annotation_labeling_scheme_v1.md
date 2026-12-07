@@ -2,6 +2,10 @@
 
 Droplet Annotation Labeling Scheme v1.0
 
+本文件保留 v1.0 的六类对象定义，供旧文档和标注包继续引用。
+新建文档默认采用 [v1.1 增补规范](annotation_labeling_scheme_v1_1.md)，新增独立“折射透光”类别；
+历史标注不自动升级或重新分类。
+
 整体数据存储和 AI/Human 数据流设计见 [数据架构构想 v1.0](data_architecture_concept_v1.md)；本文件仍是标注类别及操作性定义的唯一依据。
 
 - Version: 1.0

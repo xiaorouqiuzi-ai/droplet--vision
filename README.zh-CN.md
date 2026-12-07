@@ -124,13 +124,13 @@ Ground Truth → 模型训练 → Prediction → 人工复核 → Measurement
 
 | 内容 | 回答的问题 |
 | --- | --- |
-| 对象标注 | “图里有什么、在哪里？”——六个 v1 稳定 ID，几何使用 raw 图像坐标 |
+| 对象标注 | “图里有什么、在哪里？”——七个 v1.1 稳定 ID，几何使用 raw 图像坐标 |
 | 帧状态 | “这一帧正在发生什么？”——十个 v1 稳定 ID，支持多标签判断 |
 | 判定质量 | `uncertain` 与备注记录证据不足，不作为物理现象类别 |
 
 `internal_cavity_candidate` 描述可见内部结构，不直接断言其为气泡。
 动态状态需要结合相邻帧；魔棒与变化峰值采样都不会自动识别物理事件。
-[标注内容方案 v1.0](docs/annotation_labeling_scheme_v1.md) 是科学定义的唯一来源，
+[标注内容方案 v1.1](docs/annotation_labeling_scheme_v1_1.md) 是科学定义的唯一来源，
 显示名称的中英文切换不会改变 stable ID。
 
 ## 标注包
@@ -220,7 +220,7 @@ droplet--vision/
 | [Getting Started](docs/getting_started.md) | 安装、启动与首次工作流 |
 | [Cine Viewer](docs/cine_viewer.md) | 导航、检阅速度、元数据与显示 |
 | [Annotation Editor](docs/annotation_editor.md) | 工具、草稿、快捷键与载滴杆模板 |
-| [标注内容方案 v1](docs/annotation_labeling_scheme_v1.md) | 对象、帧状态与质量标记的正式定义 |
+| [标注内容方案 v1.1](docs/annotation_labeling_scheme_v1_1.md) | 对象、帧状态与质量标记的正式定义，保留 v1.0 兼容 |
 | [Annotation Package](docs/annotation_package.md) | 离线任务、批量生成、审阅与冲突 |
 | [Frame Sampling & Queue](docs/frame_sampling_queue.md) | 可复现候选选择与任务恢复 |
 | [数据架构](docs/data_architecture_concept_v1.md) | Ground Truth / Prediction / Measurement 边界 |

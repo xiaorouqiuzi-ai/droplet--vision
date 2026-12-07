@@ -143,7 +143,7 @@ class BrandingTests(unittest.TestCase):
         scheme['display']['object_styles']['parent_droplet']['color']='#123456'
         scheme['display']['common_frame_states']=['nucleation']
         self.workflow.scheme_selector.addItem('custom',scheme)
-        self.workflow.scheme_selector.setCurrentIndex(1)
+        self.workflow.scheme_selector.setCurrentIndex(self.workflow.scheme_selector.count()-1)
         self.workflow.apply_scheme()
         self.window.change_language('en_US')
         panel=self.window.annotation_panel

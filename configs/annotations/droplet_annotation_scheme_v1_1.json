@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "scheme_id": "droplet_annotation_scheme_v1_1",
+  "version": "1.1",
+  "status": "approved_baseline",
+  "display_name": {
+    "zh_CN": "液滴标注方案 v1.1",
+    "en_US": "Droplet Annotation Scheme v1.1"
+  },
+  "object_taxonomy": "default_taxonomy_v1_1.json",
+  "frame_state_schema": "frame_state_v1.json",
+  "instance_prefixes": {
+    "parent_droplet": "Parent",
+    "internal_cavity_candidate": "Cavity",
+    "daughter_droplet": "Daughter",
+    "flame": "Flame",
+    "soot": "Soot",
+    "support_structure": "Support",
+    "refracted_light_region": "Refraction"
+  },
+  "display": {
+    "revision": 1,
+    "description": "Scheme v1.1 adds the independently annotated refracted light region; existing styles and daughter palette unchanged.",
+    "palette": [
+      "#3B6FB6",
+      "#2A9D8F",
+      "#E9A23B",
+      "#7A6FAC",
+      "#D96C75",
+      "#7B8794"
+    ],
+    "object_order": [
+      "parent_droplet",
+      "internal_cavity_candidate",
+      "refracted_light_region",
+      "daughter_droplet",
+      "flame",
+      "support_structure",
+      "soot"
+    ],
+    "object_styles": {
+      "parent_droplet": {
+        "mode": "fixed",
+        "color": "#3B6FB6"
+      },
+      "internal_cavity_candidate": {
+        "mode": "fixed",
+        "color": "#7A6FAC"
+      },
+      "daughter_droplet": {
+        "mode": "cycle",
+        "palette": "daughter_palette"
+      },
+      "flame": {
+        "mode": "fixed",
+        "color": "#E9A23B"
+      },
+      "support_structure": {
+        "mode": "fixed",
+        "color": "#7B8794"
+      },
+      "soot": {
+        "mode": "fixed",
+        "color": "#D96C75"
+      },
+      "refracted_light_region": {
+        "mode": "fixed",
+        "color": "#39BFD4"
+      }
+    },
+    "common_frame_states": [
+      "simple_evaporation",
+      "micro_explosion",
+      "burning",
+      "secondary_breakup"
+    ],
+    "frame_state_order": [
+      "simple_evaporation",
+      "nucleation",
+      "puffing",
+      "micro_explosion",
+      "burning",
+      "boiling",
+      "sooting",
+      "secondary_breakup",
+      "bubble_growth",
+      "oscillation_deformation"
+    ],
+    "state_names": {
+      "simple_evaporation": {
+        "en_US": "Simple evaporation",
+        "zh_CN": "单纯 / 稳定蒸发（Simple evaporation）"
+      },
+      "nucleation": {
+        "en_US": "Nucleation",
+        "zh_CN": "成核（Nucleation）"
+      },
+      "puffing": {
+        "en_US": "Puffing",
+        "zh_CN": "喷发（Puffing）"
+      },
+      "micro_explosion": {
+        "en_US": "Micro-explosion",
+        "zh_CN": "微爆（Micro-explosion）"
+      },
+      "burning": {
+        "en_US": "Burning",
+        "zh_CN": "燃烧（Burning）"
+      },
+      "boiling": {
+        "en_US": "Boiling",
+        "zh_CN": "沸腾（Boiling）"
+      },
+      "sooting": {
+        "en_US": "Sooting",
+        "zh_CN": "烟炱生成（Sooting）"
+      },
+      "secondary_breakup": {
+        "en_US": "Secondary breakup",
+        "zh_CN": "二次破碎（Secondary breakup）"
+      },
+      "bubble_growth": {
+        "en_US": "Bubble growth",
+        "zh_CN": "气泡 / 空腔生长（Bubble growth）"
+      },
+      "oscillation_deformation": {
+        "en_US": "Oscillation / deformation",
+        "zh_CN": "振荡 / 变形（Oscillation / deformation）"
+      }
+    },
+    "daughter_palette": [
+      "#2A9D8F",
+      "#E9A23B",
+      "#7A6FAC",
+      "#D96C75",
+      "#7B8794",
+      "#3B6FB6"
+    ],
+    "object_display_names": {
+      "parent_droplet": {
+        "zh_CN": "父液滴",
+        "en_US": "Parent droplet"
+      },
+      "internal_cavity_candidate": {
+        "zh_CN": "内部空腔候选区",
+        "en_US": "Internal cavity candidate"
+      },
+      "daughter_droplet": {
+        "zh_CN": "子液滴",
+        "en_US": "Daughter droplet"
+      },
+      "flame": {
+        "zh_CN": "火焰",
+        "en_US": "Flame"
+      },
+      "support_structure": {
+        "zh_CN": "载滴杆",
+        "en_US": "Droplet support rod"
+      },
+      "soot": {
+        "zh_CN": "烟炱",
+        "en_US": "Soot"
+      },
+      "refracted_light_region": {
+        "zh_CN": "折射透光",
+        "en_US": "Refracted light region"
+      }
+    },
+    "instance_prefixes": {
+      "support_structure": "SupportRod"
+    },
+    "object_descriptions": {
+      "support_structure": {
+        "zh_CN": "用于承载或固定液滴的细杆状结构；同一 Cine 内通常近似静态。",
+        "en_US": "Thin rod-like structures carrying or fixing a droplet, usually approximately static within a Cine."
+      },
+      "refracted_light_region": {
+        "zh_CN": "人工判断为折射、透光相关的可见光学区域；不是气泡、空腔、子液滴或物理事件，不自动推断帧状态。",
+        "en_US": "Visible optical region manually judged to relate to refraction or transmitted light; not a bubble, cavity, daughter droplet or event. No automatic frame-state inference."
+      }
+    }
+  }
+}

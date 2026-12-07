@@ -135,6 +135,14 @@ resume. Queue status is work progress, not scientific approval.
 
 ## Annotation Package Basics
 
+Already started annotating a Scheme v1.0 package? In Package mode, the left
+**Annotation Scheme** section shows a compatible v1.1 upgrade. Choose **Upgrade
+annotation scheme… / 升级标注方案…**, review the confirmation, and save the suggested
+upgraded `.dvapkg` copy. Completed annotations, history, progress and templates
+remain; **折射透光 / Refracted light region** becomes available immediately. Returning
+this package requires explicitly applying v1.1 to the source AnnotationDocument
+before import. See [package upgrade details](annotation_package.md#upgrading-a-partly-annotated-package).
+
 Menus: **File → Annotation → Queue → View → Model → Settings → Functions → Help**.
 Functions groups independent package utilities; File keeps Cine and Session operations,
 and Annotation keeps canonical AnnotationDocument operations.

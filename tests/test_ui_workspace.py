@@ -61,7 +61,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_object_buttons_order_exclusive_dynamic_and_tools(self):
         panel=self.window.annotation_panel
-        expected=['parent_droplet','internal_cavity_candidate','daughter_droplet','flame','support_structure','soot']
+        expected=['parent_droplet','internal_cavity_candidate','refracted_light_region','daughter_droplet','flame','support_structure','soot']
         self.assertEqual(list(panel.object_buttons),expected)
         panel.object_buttons['parent_droplet'].click()
         self.assertEqual(self.editor.tool_key,'polygon')
@@ -76,7 +76,7 @@ class WorkspaceTests(unittest.TestCase):
         self.workflow.scheme_selector.addItem('custom',custom)
         self.workflow.scheme_selector.setCurrentIndex(self.workflow.scheme_selector.count()-1)
         self.workflow.apply_scheme()
-        self.assertEqual(list(panel.object_buttons)[:6],list(reversed(expected)))
+        self.assertEqual(list(panel.object_buttons)[:len(expected)],list(reversed(expected)))
         panel.object_buttons['experimental_feature_x'].click()
         self.assertEqual(self.editor.tool_key,'point')
 
@@ -195,5 +195,5 @@ class WorkspaceTests(unittest.TestCase):
             custom=dialog.custom_value()
             self.assertEqual(custom['display']['state_names']['nucleation'][i18n.current_language()],
                              'Custom state display')
-            self.assertEqual(self.workflow.scheme['scheme_id'],'droplet_annotation_scheme_v1')
+            self.assertEqual(self.workflow.scheme['scheme_id'],'droplet_annotation_scheme_v1_1')
         finally:dialog.close()

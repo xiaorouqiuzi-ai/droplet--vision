@@ -16,4 +16,4 @@ def load_taxonomy(path: Union[str, Path]) -> List[AnnotationLabel]:
 
 
 def default_taxonomy_path() -> Path:
-    return resource_path('configs/annotations/default_taxonomy.json')
+    return resource_path('configs/annotations/default_taxonomy_v1_1.json')

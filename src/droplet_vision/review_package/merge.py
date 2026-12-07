@@ -41,6 +41,7 @@ def merge_review(local, package, resolutions=None):
     the canonical active state pointer. Import history records the candidate IDs.
     """
     resolutions = resolutions or {}
+    from .scheme_upgrade import ensure_import_scheme
     cine = local.cine_id
     if cine not in package.bases:
         raise ValueError('Review package does not contain this Cine')
@@ -51,7 +52,13 @@ def merge_review(local, package, resolutions=None):
     if ((local.document_id != base.document_id and not standalone)
             or local.to_dict()['cine'] != base.to_dict()['cine']):
         raise ValueError('Review base document/Cine identity does not match the local document')
+    ensure_import_scheme(local, package)
     result = AnnotationDocument.from_dict(local.to_dict())
+    migrations = package.manifest.get('scheme_migrations', [])
+    if migrations and not any(h.get('action') == 'import_package_scheme_migration'
+                              and h.get('migrations') == migrations for h in result.history):
+        result._touch('import_package_scheme_migration', package_id=package.manifest['package_id'],
+                      migrations=deepcopy(migrations), canonical_scheme_replaced=False)
     # A sparse package is not evidence about the entire Cine. Preserve the
     # reusable template and offsets as an explicit, non-applied review candidate.
     if remote.package_templates:

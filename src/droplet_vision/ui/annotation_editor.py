@@ -125,6 +125,8 @@ class AnnotationEditor(QObject):
         self.autosave_timer.start()
         from .panels.workflow_panel import WorkflowPanel
         self.workflow = WorkflowPanel(self)
+        self.creation_scheme = deepcopy(self.workflow.scheme)
+        self.creation_labels = deepcopy(list(window.annotation_panel.taxonomy.values()))
         self.update_tools()
 
     def message(self, text):
@@ -229,6 +231,17 @@ class AnnotationEditor(QObject):
             self.label_changed()
 
     def _create_document(self):
+        # Loading an old document/package changes its view, not new-document defaults.
+        if self.workflow.scheme != self.creation_scheme:
+            self.workflow.scheme = deepcopy(self.creation_scheme)
+            self.window.annotation_panel.replace_labels(deepcopy(self.creation_labels))
+            self.workflow.configure_display()
+            self.workflow._build_states()
+            self.workflow.scheme_selector.addItem(self.creation_scheme['display_name'][current_language()], self.creation_scheme)
+            self.workflow.scheme_selector.setCurrentIndex(self.workflow.scheme_selector.count()-1)
+        self.taxonomy_metadata = {'scheme_id': self.creation_scheme['scheme_id'],
+                                  'version': self.creation_scheme['version'],
+                                  'labels': [asdict(label) for label in self.creation_labels]}
         metadata, record = self.window.metadata, self.window.current_record
         self.document = AnnotationDocument(record.cine_id, metadata.filename, metadata.file_size_bytes,
                                            metadata.frame_count, metadata.width, metadata.height,
@@ -761,6 +774,19 @@ class AnnotationEditor(QObject):
             self.workflow.scheme_selector.setCurrentIndex(self.workflow.scheme_selector.count()-1)
             from ..annotations.schema import AnnotationLabel
             self.window.annotation_panel.replace_labels([AnnotationLabel(**row) for row in document.scheme['objects']['labels']])
+            self.workflow.configure_display()
+            self.workflow._build_states()
+        else:
+            # Pre-Scheme documents stay unversioned on disk and retain their own
+            # taxonomy. Do not expose v1.1 classes as if they belonged to v1.0.
+            from ..annotations.scheme import load_scheme, baseline_path
+            from ..annotations.schema import AnnotationLabel
+            legacy = load_scheme(baseline_path('droplet_annotation_scheme_v1'))
+            self.workflow.scheme = legacy
+            self.workflow.scheme_selector.addItem(legacy['display_name'][current_language()], legacy)
+            self.workflow.scheme_selector.setCurrentIndex(self.workflow.scheme_selector.count()-1)
+            rows = document.taxonomy.get('labels', legacy['objects']['labels'])
+            self.window.annotation_panel.replace_labels([AnnotationLabel(**row) for row in rows])
             self.workflow.configure_display()
             self.workflow._build_states()
         self.selected_id = None

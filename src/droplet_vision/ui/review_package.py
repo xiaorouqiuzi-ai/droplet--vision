@@ -23,6 +23,7 @@ from ..schema import FrameResult, TimingStatus
 from ..display.photometric import PhotometricReference
 from ..review_package import ReviewPackage, ReviewFrameProvider, merge_review, review_decision
 from ..review_package.cine_export import export_cines
+from ..review_package.scheme_upgrade import compatible_upgrade, upgrade_package_scheme, SchemeUpgradeRequired
 from ..sampling.schema import resolve_relative
 from .branding import project_metadata
 from .cine_controller import _Task
@@ -180,6 +181,8 @@ class ReviewCoordinator(QObject):
         self.review_started = False
         self.task = None
         self.batch_window = None
+        self._upgrade_package = None
+        self._upgrade_target = None
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(1)
         self.panel = QGroupBox(tr('Annotation Package'))
@@ -220,6 +223,7 @@ class ReviewCoordinator(QObject):
         return self.package is not None
 
     def refresh(self):
+        self.refresh_scheme_upgrade()
         self.refresh_save_button()
         self.uniform_action.setEnabled(self.task is None)
         self.save_action.setEnabled(self.active)
@@ -248,10 +252,78 @@ class ReviewCoordinator(QObject):
         button = self.window.transport.save_package
         button.setVisible(bool(self.dirty))
         path = self.package.path if self.active else None
-        direct = path is not None and not path.is_dir() and path.suffix.lower() == '.dvapkg'
+        direct = (path is not None and not path.is_dir() and path.suffix.lower() == '.dvapkg'
+                  and not self.package.upgrade_needs_save_as)
         button.setText(tr('Save Annotation Package' if direct else 'Save as New Annotation Package'))
         button.setToolTip(tr('Save changes to the currently opened annotation package' if direct
                             else 'Legacy files and package folders use Save As to preserve the original.'))
+        if self.active and self.package.upgrade_needs_save_as:
+            button.setToolTip(tr('Save the upgraded package as a new .dvapkg to preserve the original.'))
+
+    def refresh_scheme_upgrade(self):
+        workflow = self.window.editor.workflow
+        workflow.scheme_group.setEnabled(True)
+        for widget in (workflow.scheme_selector, workflow.apply_button, workflow.modify_button, workflow.load_button):
+            widget.setEnabled(not self.active)
+        workflow.package_upgrade.setVisible(self.active)
+        if not self.active:
+            self._upgrade_package = None
+            return
+        if self._upgrade_package is not self.package:
+            self._upgrade_package = self.package
+            try:
+                self._upgrade_target = compatible_upgrade(self.package.scheme)
+            except (ValueError, KeyError, TypeError):
+                self._upgrade_target = None
+        target = self._upgrade_target
+        workflow.upgrade_info.setText(tr('Current scheme: {current}\nAvailable upgrade: {available}').format(
+            current=self.package.scheme['version'], available=target['version'] if target else tr('No compatible upgrade')))
+        workflow.upgrade_button.setEnabled(target is not None)
+        workflow.upgrade_button.setText(tr('Upgrade annotation scheme...'))
+
+    def upgrade_scheme(self):
+        if not self.active or self._upgrade_target is None:
+            return False
+        editor = self.window.editor
+        if editor.preview:
+            self.window.statusBar().showMessage(tr('Confirm or cancel the active draft before upgrading the scheme.'))
+            return False
+        message = tr('Upgrade package scheme v1.0 to v1.1?\nAdds Refracted light region (refracted_light_region). '
+                     'Existing annotations, IDs, geometry, states, review progress and support templates are retained. '
+                     'Cavity candidates will not be relabelled. No Frame States are inferred. '
+                     'The session Undo stack will reset; annotation history is retained. '
+                     'Save As creates an upgraded copy and preserves the original package.')
+        if QMessageBox.question(self.window, tr('Upgrade annotation scheme...'), message,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Yes:
+            return False
+        try:
+            editor.workflow.flush_notes()
+            candidate = upgrade_package_scheme(self.package, self.reviewer, project_metadata()[0])
+        except Exception as error:
+            self.window._error(tr('Package scheme upgrade failed. The package was not changed.') + '\n' + str(error))
+            return False
+        # Keep the actual displayed frame and selection; replace only the work
+        # documents and their scheme. Old commands point at old document objects.
+        selected = editor.selected_id
+        self.package, self.provider = candidate, ReviewFrameProvider(candidate)
+        editor.document = candidate.documents[self.cine_id]
+        editor.undo_stack.clear()
+        editor.workflow.scheme = deepcopy(candidate.scheme)
+        self.window.annotation_panel.replace_labels([AnnotationLabel(**r) for r in candidate.scheme['objects']['labels']])
+        with QSignalBlocker(editor.workflow.scheme_selector):
+            editor.workflow.scheme_selector.clear()
+            editor.workflow.scheme_selector.addItem(candidate.scheme['display_name'][current_language()], candidate.scheme)
+        editor.workflow.configure_display()
+        editor.workflow._build_states()
+        if self.completed_work is not None:
+            self.completed_work = candidate.work_fingerprint()
+        editor.changed()
+        editor.select(selected)
+        editor.update_tools()
+        self.refresh()
+        self.save_dialog()
+        return True
 
     def begin_edit(self):
         if self.active and not self.review_started:
@@ -301,12 +373,12 @@ class ReviewCoordinator(QObject):
         self.package = self.provider = self.cine_id = None
         self.panel.hide()
         self.window.timeline.slider.set_package_markers([],[])
-        self.window.editor.workflow.scheme_group.setEnabled(True)
         self.window.editor.workflow.scheme = self.previous_scheme
         self.window.annotation_panel.replace_labels([AnnotationLabel(**r) for r in self.previous_scheme['objects']['labels']])
         with QSignalBlocker(self.window.editor.workflow.scheme_selector):
             self.window.editor.workflow.scheme_selector.clear()
             self.window.editor.workflow.scheme_selector.addItem(self.previous_scheme['display_name'][current_language()],self.previous_scheme)
+            self.window.editor.workflow.ensure_baselines()
         self.window.editor.workflow.configure_display()
         self.window.editor.workflow._build_states()
         self.refresh()
@@ -331,7 +403,6 @@ class ReviewCoordinator(QObject):
             editor.workflow.scheme_selector.addItem(self.package.scheme['display_name'][current_language()],self.package.scheme)
         editor.workflow.configure_display()
         editor.workflow._build_states()
-        editor.workflow.scheme_group.setEnabled(False)
         self.window.metadata = CineMetadata(filename=doc.cine_filename,file_size_bytes=doc.cine_file_size,
                                              frame_count=doc.frame_count,width=doc.width,height=doc.height,pixel_dtype='uint8')
         self.window.metadata_panel.set_metadata(self.window.metadata,TimingSummary())
@@ -430,7 +501,8 @@ class ReviewCoordinator(QObject):
         if not self.active:
             return False
         self.window.editor.workflow.flush_notes()
-        name = (self.package.path.stem if self.package.path else 'review') + '_annotated.dvapkg'
+        suffix = '_scheme_v1_1.dvapkg' if self.package.upgrade_needs_save_as else '_annotated.dvapkg'
+        name = (self.package.path.stem if self.package.path else 'review') + suffix
         path, _ = QFileDialog.getSaveFileName(self.window,tr('Save Annotation Package As...'),str(self.output_path(name)),'Droplet Vision Annotation Package (*.dvapkg *.dvrpkg)')
         if not path:
             return False
@@ -446,7 +518,7 @@ class ReviewCoordinator(QObject):
         if not self.active:
             return False
         path = self.package.path
-        if path is None or path.is_dir() or path.suffix.lower() != '.dvapkg':
+        if path is None or path.is_dir() or path.suffix.lower() != '.dvapkg' or self.package.upgrade_needs_save_as:
             return self.save_dialog()
         self.window.editor.workflow.flush_notes()
         try:
@@ -624,5 +696,9 @@ class ReviewCoordinator(QObject):
             editor.undo_stack.clear()
             editor.changed()
             self.window.statusBar().showMessage(tr('Imported Reviewed candidates. Manual records unchanged. Save annotations to persist.'))
+        except SchemeUpgradeRequired:
+            self.window._error(tr('Upgrade the source annotation document before importing: in Cine mode, load the source JSON, '
+                                 'select scheme v1.1 in Annotation Scheme, click Apply, save a copy, then retry import. '
+                                 'No annotations were imported.'))
         except Exception as error:
             self.window._error(str(error))

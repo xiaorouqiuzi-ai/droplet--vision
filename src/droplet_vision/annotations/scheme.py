@@ -7,6 +7,18 @@ from .schema import AnnotationLabel, _json_copy
 
 
 CONFIG_DIR = resource_path('configs/annotations')
+DEFAULT_SCHEME_ID = 'droplet_annotation_scheme_v1_1'
+APPROVED_SCHEMES = {
+    'droplet_annotation_scheme_v1': 'droplet_annotation_scheme_v1.json',
+    DEFAULT_SCHEME_ID: 'droplet_annotation_scheme_v1_1.json',
+}
+
+
+def baseline_path(scheme_id=DEFAULT_SCHEME_ID):
+    """Version-specific resources; never validate a v1.0 snapshot against v1.1."""
+    if scheme_id not in APPROVED_SCHEMES:
+        raise ValueError('Unknown approved annotation scheme')
+    return CONFIG_DIR / APPROVED_SCHEMES[scheme_id]
 
 
 def load_state_schema():
@@ -14,7 +26,7 @@ def load_state_schema():
 
 
 def load_scheme(path=None):
-    path = Path(path or CONFIG_DIR / 'droplet_annotation_scheme_v1.json')
+    path = Path(path) if path is not None else baseline_path()
     value = json.loads(path.read_text(encoding='utf-8'))
     if value.get('schema_version') != 1 or not value.get('scheme_id'):
         raise ValueError('Unsupported annotation scheme')
@@ -46,8 +58,8 @@ def validate_scheme(value):
         if (row['group'] not in ('core', 'dynamic') or type(row['enabled']) is not bool
                 or not all(isinstance(row[key], str) and row[key] for key in ('display_name_en', 'display_name_zh'))):
             raise ValueError('Invalid state display configuration')
-    if value.get('status') == 'approved_baseline' or value['scheme_id'] == 'droplet_annotation_scheme_v1':
-        canonical = json.loads((CONFIG_DIR / 'droplet_annotation_scheme_v1.json').read_text(encoding='utf-8'))
+    if value.get('status') == 'approved_baseline' or value['scheme_id'] in APPROVED_SCHEMES:
+        canonical = json.loads(baseline_path(value['scheme_id']).read_text(encoding='utf-8'))
         canonical['objects'] = json.loads((CONFIG_DIR / canonical['object_taxonomy']).read_text(encoding='utf-8'))
         canonical['frame_states'] = expected
         # Display revisions are runtime style configuration, not semantic IDs.
@@ -65,13 +77,24 @@ def save_custom_scheme(value, path):
     if CONFIG_DIR.resolve() in path.parents or path.suffix.lower() != '.json':
         raise ValueError('Save a new custom JSON outside approved configs')
     value = _json_copy(value)
-    if value.get('status') == 'approved_baseline' or value.get('scheme_id') == 'droplet_annotation_scheme_v1':
+    if value.get('status') == 'approved_baseline' or value.get('scheme_id') in APPROVED_SCHEMES:
         raise ValueError('Approved baseline cannot be overwritten; create a custom scheme ID')
     value = validate_scheme(value)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('x', encoding='utf-8') as handle:
         json.dump(value, handle, ensure_ascii=False, indent=2, allow_nan=False)
         handle.write('\n')
+
+
+def apply_document_scheme(document, value):
+    """Explicit opt-in: change the scheme, never relabel/rewrite any records."""
+    value = validate_scheme(value)
+    previous = {k: document.scheme.get(k) for k in ('scheme_id', 'version')}
+    document.scheme = value
+    document.taxonomy = {'scheme_id': value['scheme_id'], 'version': value['version'],
+                         'labels': _json_copy(value['objects']['labels'])}
+    document._touch('apply_scheme', scheme_id=value['scheme_id'], version=value['version'],
+                    previous_scheme=previous, records_relabelled=False)
 
 
 def suggest_instance_name(document, frame_index, label_id, prefixes):

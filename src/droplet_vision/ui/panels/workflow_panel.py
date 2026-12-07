@@ -10,9 +10,11 @@ from PySide6.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QComboBox,
     QToolButton, QMenu, QDialog, QDialogButtonBox, QTableWidget, QTableWidgetItem)
 from ..i18n import tr, current_language
 from PySide6.QtGui import QAction
+from PySide6.QtWidgets import QWidget
 from ..widgets.wrapped_label import WrappedLabel
 from ...annotations.display_style import resolve_display, ordered_ids
-from ...annotations.scheme import load_scheme, save_custom_scheme, suggest_instance_name
+from ...annotations.scheme import (load_scheme, save_custom_scheme, suggest_instance_name,
+                                   baseline_path, apply_document_scheme)
 from ...annotations.schema import AnnotationLabel
 from ...annotations.frame_state import FrameStateRecord
 from ..annotation_commands import SetFrameStateCommand
@@ -85,9 +87,11 @@ class WorkflowPanel:
         layout = QVBoxLayout(self.scheme_group)
         self.scheme_selector = QComboBox()
         self.scheme_selector.addItem(self.scheme['display_name'][current_language()], self.scheme)
+        self.ensure_baselines()
         layout.addWidget(self.scheme_selector)
         row = QHBoxLayout()
         self.apply_button = QPushButton(tr('Apply'))
+        self.apply_button.setToolTip(tr('Explicitly apply the selected scheme; existing annotations are not relabelled.'))
         self.modify_button = QPushButton(tr('Modify...'))
         self.load_button = QPushButton(tr('Open scheme...'))
         for button in (self.apply_button, self.modify_button, self.load_button):
@@ -96,6 +100,17 @@ class WorkflowPanel:
         self.active_label = WrappedLabel()
         self.active_label.setWordWrap(True)
         layout.addWidget(self.active_label)
+        self.package_upgrade = QWidget()
+        upgrade_layout = QVBoxLayout(self.package_upgrade)
+        upgrade_layout.setContentsMargins(0, 0, 0, 0)
+        self.upgrade_info = WrappedLabel()
+        self.upgrade_info.setProperty('literal_text', True)
+        self.upgrade_button = QPushButton(tr('Upgrade annotation scheme...'))
+        self.upgrade_button.clicked.connect(lambda: self.window.review_manager.upgrade_scheme())
+        upgrade_layout.addWidget(self.upgrade_info)
+        upgrade_layout.addWidget(self.upgrade_button)
+        self.package_upgrade.hide()
+        layout.addWidget(self.package_upgrade)
         self.window.left_layout.insertWidget(2, self.scheme_group)
         drawing_group = self.drawing_group = QGroupBox(tr('Drawing Layer'))
         drawing_layout = QVBoxLayout(drawing_group)
@@ -157,6 +172,12 @@ class WorkflowPanel:
         self.load_button.clicked.connect(self.open_scheme)
         self.refresh()
 
+    def ensure_baselines(self):
+        """Keep explicit upgrade/downgrade choices when leaving a package."""
+        for scheme in (load_scheme(), load_scheme(baseline_path('droplet_annotation_scheme_v1'))):
+            if not any(self.scheme_selector.itemData(i) == scheme for i in range(self.scheme_selector.count())):
+                self.scheme_selector.addItem(scheme['display_name'][current_language()], scheme)
+
     def retranslate(self):
         """Only display text; do not apply schemes, flush notes or reset drafts."""
         with QSignalBlocker(self.scheme_selector):
@@ -166,6 +187,7 @@ class WorkflowPanel:
         for row in self.scheme['frame_states']['states']:
             self.checkboxes[row['state_id']].setText(self.state_name(row))
         self._more_summary()
+        self.apply_button.setToolTip(tr('Explicitly apply the selected scheme; existing annotations are not relabelled.'))
         self.panel.retranslate()
         self.support_template.refresh()
 
@@ -323,6 +345,9 @@ class WorkflowPanel:
         self.editor.rename_selected(self.instance_name.text())
 
     def apply_scheme(self):
+        review = getattr(self.window, 'review_manager', None)
+        if review is not None and review.active:
+            return  # Review packages keep their original versioned scheme snapshot.
         self.flush_notes()
         self.editor.cancel()
         self.scheme = deepcopy(self.scheme_selector.currentData())
@@ -331,9 +356,10 @@ class WorkflowPanel:
         self.configure_display()
         self._build_states()
         self.editor.taxonomy_metadata = {'scheme_id': self.scheme['scheme_id'], 'version': self.scheme['version']}
+        self.editor.creation_scheme = deepcopy(self.scheme)
+        self.editor.creation_labels = deepcopy(labels)
         if self.editor.document is not None:
-            self.editor.document.scheme = deepcopy(self.scheme)
-            self.editor.document._touch('apply_scheme', scheme_id=self.scheme['scheme_id'])
+            apply_document_scheme(self.editor.document, self.scheme)
         self.editor.changed()
         self.editor.label_changed()
 

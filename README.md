@@ -134,14 +134,14 @@ Two annotation layers answer different questions, with an independent quality fl
 
 | Content | Meaning |
 | --- | --- |
-| Object annotations | “What is visible, and where?” — six v1 stable IDs, raw-coordinate geometry |
+| Object annotations | “What is visible, and where?” — seven v1.1 stable IDs, raw-coordinate geometry |
 | Frame States | “What is happening in this frame?” — ten v1 stable IDs, multi-label judgments |
 | Quality | `uncertain` and notes describe evidence limitations, not physical phenomena |
 
 `internal_cavity_candidate` describes visible internal structure without asserting
 bubble identity. Dynamic states need neighboring-frame evidence. Magic Wand and
 change-peak sampling do not classify physical events.
-The [Labeling Scheme v1.0](docs/annotation_labeling_scheme_v1.md) is the single
+The [Labeling Scheme v1.1](docs/annotation_labeling_scheme_v1_1.md) is the single
 source of scientific definitions; display translations never rename stable IDs.
 
 ## Annotation Packages
@@ -241,7 +241,7 @@ Start with the [Documentation Index](docs/README.md).
 | [Getting Started](docs/getting_started.md) | Installation, launch and first workflows |
 | [Cine Viewer](docs/cine_viewer.md) | Navigation, review speed, metadata and display |
 | [Annotation Editor](docs/annotation_editor.md) | Tools, drafts, shortcuts and support-rod templates |
-| [Labeling Scheme v1](docs/annotation_labeling_scheme_v1.md) | Authoritative object, state and quality definitions |
+| [Labeling Scheme v1.1](docs/annotation_labeling_scheme_v1_1.md) | Authoritative object, state and quality definitions; v1.0 compatibility |
 | [Annotation Package](docs/annotation_package.md) | Offline tasks, batch generation, review and conflicts |
 | [Frame Sampling & Queue](docs/frame_sampling_queue.md) | Reproducible candidate selection and resumable work |
 | [Data Architecture](docs/data_architecture_concept_v1.md) | Ground Truth / Prediction / Measurement boundaries |

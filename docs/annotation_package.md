@@ -196,7 +196,58 @@ The embedded Scheme includes Object taxonomy, State schema and display settings.
 Package mode uses that snapshot rather than local palette revisions. Unsupported
 semantic configurations fail explicitly, never relabeling silently. Stable IDs,
 reviewer alias, package ID, application versions and `derived_from` preserve provenance.
-Original snapshots are immutable; reviewer records are manual, not model predictions.
+Original merge bases are immutable; reviewer records are manual, not model predictions.
+
+## Upgrading a partly annotated package
+
+A standard Scheme v1.0 package can be upgraded **inside Package mode** to v1.1,
+adding **折射透光 / Refracted light region** without re-exporting or losing completed
+annotation work. Opening a package never upgrades it automatically.
+
+1. Open the saved `.dvapkg` or legacy `.dvrpkg`. In the left **Annotation Scheme**
+   section, inspect **Current scheme** and **Available upgrade**.
+2. Click **Upgrade annotation scheme… / 升级标注方案…**. The confirmation lists
+   the new class and retention guarantees. Cancel leaves the package unchanged.
+   Confirm/cancel any unfinished polygon draft before upgrading.
+3. Confirm v1.0 → v1.1. All seven Objects appear immediately. Existing object IDs,
+   geometry, instance names, active/inactive history, Frame States, review status,
+   progress and support-rod templates/offsets remain intact. The current frame
+   and selection stay in place. The session Undo stack resets because commands
+   refer to the old work documents; persisted annotation history is not erased.
+4. **Save As** defaults to `<name>_scheme_v1_1.dvapkg`. The original input file is
+   protected from overwrite in this upgrade session. Cancelling Save As leaves a
+   dirty upgraded package in memory; the bottom save button continues to open Save
+   As until a separate copy is saved. Save failures retain the original file and
+   the in-memory work. Subsequent Quick Save updates the new copy atomically.
+5. Add/edit refraction regions normally, save, close and reopen the upgraded copy.
+
+Only the approved additive v1.0 → v1.1 transition is supported. Compatibility is
+checked against full scheme definitions, not just version numbers. Existing six
+label definitions, display styles and State rules are preserved; custom or
+unsupported schemes are not silently replaced. Cavity candidates are never
+reclassified and no Frame State is inferred from the new label. Ordinary
+Apply/Modify/Open Scheme controls remain disabled in Package mode.
+
+The upgraded container uses Annotation Package v2 and synchronizes the embedded
+scheme/taxonomy/State files, working-document scheme metadata and manifest. The
+original base documents and their hashes remain unchanged for three-way merge.
+`manifest.scheme_migrations` records a migration ID, package ID, actor, timestamp,
+application version, original scheme snapshot/hash, target scheme/hash, added IDs,
+original format version, base hashes and pre-upgrade work-document hashes. Each
+work document appends a matching audit entry. Existing history remains intact.
+Raw PNG bytes, TIME64, frame indices, target/context inventories and Ref90 metadata
+do not change. Saving regenerates checksums, validates the migration and structure,
+then atomically writes the copy. Checksums protect integrity, not signer identity.
+
+**Returning an upgraded package:** if the canonical source JSON still uses v1.0,
+import stops without importing any records and displays explicit upgrade steps.
+In Cine mode, load that source JSON, select v1.1 under Annotation Scheme, click
+Apply, save a copy, then import the returned package again. The original document
+ID/history must be retained for nonempty bases. Incompatible/custom semantics
+require reconciliation. The importer never silently upgrades canonical data.
+After compatibility checks, existing base/local/reviewer conflicts and Reviewed
+candidate rules still apply; canonical Ground Truth and Cine-wide rod templates
+are never automatically replaced. Migration provenance is retained in import history.
 
 ## Container and integrity
 

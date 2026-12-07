@@ -13,7 +13,7 @@ direction without an executable workflow.
 - **New user:** [Overview](../README.md) → [Getting Started](getting_started.md) → [Annotation Editor](annotation_editor.md).
 - **Reviewer:** [Overview](../README.md) → [Annotation Package](annotation_package.md).
 - **Developer:** [Annotation Architecture](annotation_architecture.md) → [Data Architecture](data_architecture_concept_v1.md).
-- **Research definition:** [Labeling Scheme](annotation_labeling_scheme_v1.md) → [Preprocessing Policy](image_preprocessing_policy.md) → [Timing Policy](timing_policy.md).
+- **Research definition:** [Labeling Scheme v1.1](annotation_labeling_scheme_v1_1.md) → [Preprocessing Policy](image_preprocessing_policy.md) → [Timing Policy](timing_policy.md).
 
 ## Getting Started
 
@@ -28,7 +28,8 @@ direction without an executable workflow.
 | Guide | Responsibility |
 | --- | --- |
 | [Annotation Editor](annotation_editor.md) | Tools, drafts, State/quality and persistence |
-| [Labeling Scheme v1.0](annotation_labeling_scheme_v1.md) | **Single source of truth for scientific annotation semantics** |
+| [Labeling Scheme v1.1](annotation_labeling_scheme_v1_1.md) | Current baseline: seven Objects, including Refracted light region; explicit upgrade policy |
+| [Labeling Scheme v1.0](annotation_labeling_scheme_v1.md) | Preserved six-object baseline and inherited Frame State/quality definitions |
 | [Sampling and Queue](frame_sampling_queue.md) | Reproducible selection and resumable manual progress |
 | [Annotation guidance](annotation_guideline.md) | Boundary uncertainty and review practice, not a separate registry |
 
