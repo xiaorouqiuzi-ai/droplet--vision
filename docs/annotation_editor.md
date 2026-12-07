@@ -1,7 +1,8 @@
 # Annotation Editor
 
 Implemented workflow for Object annotation and Frame State. Scientific label
-meanings are defined only in the [labeling scheme](annotation_labeling_scheme_v1.md);
+meanings are defined only in the [v1.1 labeling scheme](annotation_labeling_scheme_v1_1.md)
+and its inherited [v1.0 definitions](annotation_labeling_scheme_v1.md);
 data organization is defined in [Data Architecture](data_architecture_concept_v1.md).
 For installation use [Getting Started](getting_started.md).
 
@@ -39,6 +40,15 @@ IDs read-only. Save as a new JSON, then Apply; approved configs cannot be overwr
 through this UI. **Open Scheme…** loads a custom JSON. A document retains its active
 Scheme snapshot. Unknown/legacy object IDs remain identifiable.
 
+New documents default to **v1.1** (seven Objects). Loading a v1.0 document or
+legacy `.dvrpkg` keeps its original six-label scheme. To opt in, load the old
+annotation JSON in Cine mode, select **Droplet annotation scheme v1.1**, then
+click **Apply**. Merely selecting the combo item does not upgrade anything.
+Apply records the previous version and retains every existing label ID, geometry
+and Frame State; cavity candidates are never automatically relabelled. Save to a
+new JSON to keep the original file. Package mode retains its embedded snapshot;
+upgrade the source document explicitly and export a new package when needed.
+
 The runtime Scheme controls object order/names/enabled flags, allowed geometry,
 colors and State display/order/common grouping. Layout remains application code.
 Semantic IDs/meanings require scheme versioning; display metadata may evolve
@@ -53,9 +63,17 @@ and retain the original prediction, when explicit layer policy permits editing.
 There is no integrated model inference workflow.
 
 Object buttons are Scheme-driven and exclusive. The approved display order is
-parent, cavity candidate, daughter, flame, support, soot. An incompatible tool
+parent, cavity candidate, refracted light region, daughter, flame, support, soot. An incompatible tool
 is replaced with a compatible one; enabled geometry restrictions still apply.
 BBox remains loadable/editable but is hidden from primary creation tools.
+
+**Refracted light region / 折射透光** (`refracted_light_region`, Optical feature)
+uses Polygon or Magic Wand → Polygon, with editable contours, Undo/Redo, optional
+`Refraction_01` names and independent visibility. Its Scheme color is `#39BFD4`.
+It marks a human judgment about a visible optical feature, not a bubble, cavity,
+daughter droplet or event. Overlap with a parent is allowed and does not subtract
+from or alter the parent's polygon/area. No Frame State is inferred from this
+label. JSON and annotation packages retain it through save/reload and review.
 
 ## Polygon drafts and persisted editing
 

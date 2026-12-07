@@ -307,6 +307,7 @@ class ReviewCoordinator(QObject):
         with QSignalBlocker(self.window.editor.workflow.scheme_selector):
             self.window.editor.workflow.scheme_selector.clear()
             self.window.editor.workflow.scheme_selector.addItem(self.previous_scheme['display_name'][current_language()],self.previous_scheme)
+            self.window.editor.workflow.ensure_baselines()
         self.window.editor.workflow.configure_display()
         self.window.editor.workflow._build_states()
         self.refresh()

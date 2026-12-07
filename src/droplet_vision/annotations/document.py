@@ -39,7 +39,8 @@ class AnnotationDocument:
         self.history = []
         self._frame_states = {}
         self._active_frame_states = {}
-        self.scheme = {}
+        from .scheme import load_scheme
+        self.scheme = load_scheme()  # from_dict restores the saved snapshot (or {}).
         self._cine_templates = {}
         self._package_templates = {}
         self.support_scope = SupportTemplateScope()

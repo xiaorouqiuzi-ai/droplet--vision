@@ -58,7 +58,7 @@ class WorkflowTests(unittest.TestCase):
         custom.update(scheme_id='custom', status='custom')
         custom['objects']['labels'][0]['display_name'] = 'Custom parent'
         self.workflow.scheme_selector.addItem('Custom', custom)
-        self.workflow.scheme_selector.setCurrentIndex(1)
+        self.workflow.scheme_selector.setCurrentIndex(self.workflow.scheme_selector.count()-1)
         self.assertNotEqual(self.workflow.scheme['scheme_id'], 'custom')
         self.editor.switch_tool('polygon')
         self.editor.tool.mouse_press([20,20])

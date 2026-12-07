@@ -15,7 +15,7 @@ class FrameStateTests(unittest.TestCase):
 
     def test_scheme_registry_and_exclusions(self):
         scheme = load_scheme()
-        self.assertEqual(len(scheme['objects']['labels']), 6)
+        self.assertEqual(len(scheme['objects']['labels']), 7)
         states = [r['state_id'] for r in scheme['frame_states']['states']]
         self.assertEqual(len(states), 10)
         self.assertEqual([r['flag_id'] for r in scheme['frame_states']['quality_flags']], ['uncertain'])

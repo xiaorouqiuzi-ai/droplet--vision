@@ -2,8 +2,6 @@
 from copy import deepcopy
 import json
 import logging
-from pathlib import Path
-from ..resources import resource_path
 import re
 
 
@@ -48,7 +46,7 @@ def validate_display(display, object_ids, state_ids):
 
 
 def resolve_display(scheme, runtime=False):
-    """Return display and warning; old documents inherit current runtime display.
+    """Return display and warning; baselines use their own version's runtime style.
 
     Invalid styles fall back to neutral, ordered labels without changing the
     embedded scheme snapshot. A caller must surface the returned warning in UI.
@@ -58,7 +56,10 @@ def resolve_display(scheme, runtime=False):
     try:
         display = scheme.get('display')
         if display is None or (runtime and scheme.get('status') == 'approved_baseline'):
-            path = resource_path('configs/annotations/droplet_annotation_scheme_v1.json')
+            from .scheme import baseline_path, APPROVED_SCHEMES
+            key = scheme.get('scheme_id')
+            # Unversioned/custom legacy snapshots retain the v1.0 fallback.
+            path = baseline_path(key if key in APPROVED_SCHEMES else 'droplet_annotation_scheme_v1')
             display = json.loads(path.read_text(encoding='utf-8')).get('display')
             display = deepcopy(display)
             # Legacy custom taxonomies may have additional or fewer labels.

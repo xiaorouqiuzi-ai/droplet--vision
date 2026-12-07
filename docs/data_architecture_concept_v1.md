@@ -10,7 +10,7 @@ Droplet Vision Data Architecture Concept v1.0
 
 本文整理自外部设计笔记《Droplet Vision 数据架构构想 v1.0》（原文日期：2026-10-05），保留其数据边界、存储建议和演进方向。下文的目标架构及 JSON 结构示例不等于当前软件已经实现的接口；已实现组件与未来工作见末尾实施状态表。
 
-[标注内容方案 v1.0](annotation_labeling_scheme_v1.md) 是类别及操作性定义的 single source of truth，回答“标什么？”。本文件回答“这些数据如何组织、存储、流转以及与 AI 共存？”，不重新定义标签语义。
+[标注内容方案 v1.0](annotation_labeling_scheme_v1.md) 及其 [v1.1 增补](annotation_labeling_scheme_v1_1.md) 是类别及操作性定义的 single source of truth，回答“标什么？”。本文件回答“这些数据如何组织、存储、流转以及与 AI 共存？”，不重新定义标签语义。
 
 ## 核心边界与总体结构
 
@@ -144,7 +144,7 @@ Raw Cine
 
 ## Object Annotation 与 raw coordinates
 
-Object 回答“图里有什么，以及在哪里”。v1 的六个 stable IDs 为：
+Object 回答“图里有什么，以及在哪里”。原 v1.0 的六个 stable IDs 如下；v1.1 另增 `refracted_light_region`，不改变此处的数据层边界。
 
 ```text
 parent_droplet

@@ -28,3 +28,4 @@ class ObjectType(str, Enum):
     FLAME = "flame"
     SOOT = "soot"
     SUPPORT_STRUCTURE = "support_structure"
+    REFRACTED_LIGHT_REGION = "refracted_light_region"
